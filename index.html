@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Fear & Greed Calendar</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">📅</span>
+        <div>
+          <h1>Fear &amp; Greed Calendar</h1>
+          <p class="subtitle">365 days of crypto market sentiment</p>
+        </div>
+      </div>
+      <div class="refresh-info">
+        <span id="last-updated">Loading...</span>
+        <button id="refresh-btn" onclick="loadData()">↺ Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Current Gauge -->
+    <section class="gauge-section">
+      <div class="gauge-card" id="gauge-card">
+        <div class="gauge-wrapper">
+          <canvas id="gaugeCanvas" width="240" height="140"></canvas>
+          <div class="gauge-center">
+            <div id="gauge-value" class="gauge-value">--</div>
+            <div id="gauge-label" class="gauge-label">Loading...</div>
+          </div>
+        </div>
+        <div class="gauge-meta">
+          <div class="meta-item">
+            <span class="meta-label">Yesterday</span>
+            <span id="yesterday-val" class="meta-value">--</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Last Week</span>
+            <span id="lastweek-val" class="meta-value">--</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Last Month</span>
+            <span id="lastmonth-val" class="meta-value">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="avg-365">--</div>
+          <div class="stat-label">365-Day Average</div>
+        </div>
+        <div class="stat-card fear">
+          <div class="stat-icon">😨</div>
+          <div class="stat-value" id="days-fear">--</div>
+          <div class="stat-label">Days in Fear</div>
+        </div>
+        <div class="stat-card greed">
+          <div class="stat-icon">🤑</div>
+          <div class="stat-value" id="days-greed">--</div>
+          <div class="stat-label">Days in Greed</div>
+        </div>
+        <div class="stat-card extreme-fear">
+          <div class="stat-icon">🔴</div>
+          <div class="stat-value" id="days-extreme-fear">--</div>
+          <div class="stat-label">Extreme Fear Days</div>
+        </div>
+        <div class="stat-card extreme-greed">
+          <div class="stat-icon">🟢</div>
+          <div class="stat-value" id="days-extreme-greed">--</div>
+          <div class="stat-label">Extreme Greed Days</div>
+        </div>
+        <div class="stat-card streak">
+          <div class="stat-icon" id="streak-icon">⚡</div>
+          <div class="stat-value" id="current-streak">--</div>
+          <div class="stat-label" id="streak-label">Current Streak</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calendar Heatmap -->
+    <section class="calendar-section">
+      <div class="section-header">
+        <h2>Sentiment Heatmap <span class="year-badge">Past 365 Days</span></h2>
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background:#7B0D0D"></span>Extreme Fear (0–24)</div>
+          <div class="legend-item"><span class="dot" style="background:#C0392B"></span>Fear (25–46)</div>
+          <div class="legend-item"><span class="dot" style="background:#E67E22"></span>Neutral (47–55)</div>
+          <div class="legend-item"><span class="dot" style="background:#27AE60"></span>Greed (56–74)</div>
+          <div class="legend-item"><span class="dot" style="background:#1A8F3C"></span>Extreme Greed (75–100)</div>
+        </div>
+      </div>
+      <div class="calendar-wrapper">
+        <div class="day-labels">
+          <span>Mon</span><span>Wed</span><span>Fri</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid">
+          <div class="calendar-loading">Loading calendar data...</div>
+        </div>
+      </div>
+      <div id="tooltip" class="tooltip hidden"></div>
+    </section>
+
+    <!-- Price + Sentiment Chart -->
+    <section class="chart-section">
+      <div class="section-header">
+        <h2>BTC Price vs Sentiment</h2>
+        <div class="chart-controls">
+          <button class="range-btn active" data-range="90">90D</button>
+          <button class="range-btn" data-range="180">180D</button>
+          <button class="range-btn" data-range="365">365D</button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="priceChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Distribution Chart -->
+    <section class="dist-section">
+      <div class="section-header">
+        <h2>Sentiment Distribution</h2>
+      </div>
+      <div class="dist-inner">
+        <div class="chart-container half">
+          <canvas id="distChart"></canvas>
+        </div>
+        <div class="dist-table">
+          <table>
+            <thead>
+              <tr><th>Zone</th><th>Range</th><th>Days</th><th>Avg BTC Return</th></tr>
+            </thead>
+            <tbody id="dist-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notable Events -->
+    <section class="events-section">
+      <div class="section-header">
+        <h2>Extreme Sentiment Days</h2>
+      </div>
+      <div id="events-list" class="events-list">
+        <div class="events-loading">Loading...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Data: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank">Alternative.me Fear &amp; Greed Index</a> · <a href="https://www.coingecko.com" target="_blank">CoinGecko</a></p>
+    <p>Built for <a href="https://degens.world" target="_blank">Degens.World</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
