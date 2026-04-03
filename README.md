@@ -1,5 +1,10 @@
 # Crypto Fear & Greed Calendar
 
+## Live Demo
+
+**[https://ad-crypto-fear-greed-calendar-17751.vercel.app](https://ad-crypto-fear-greed-calendar-17751.vercel.app)**
+
+
 A beautiful 365-day sentiment heatmap powered by the Alternative.me Fear & Greed Index.
 
 ## Features
